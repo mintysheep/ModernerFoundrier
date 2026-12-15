@@ -159,7 +159,9 @@ public record SmeltingModule(RecipeType<? extends AbstractCookingRecipe> recipeT
 
     if (data.contains(key, Tag.TAG_LIST)) {
       // going to cook each slot until we used up all the cooking power
-      ListTag list = tool.getPersistentData().get(key, InventoryModule.GET_COMPOUND_LIST);
+      // edit a detached copy and put it once at the end: the output reads and writes below re-read the tool
+      // from its item, which drops unsaved in-place edits and leaves references into the old data stale
+      ListTag list = data.get(key, InventoryModule.GET_COMPOUND_LIST).copy();
       float cookingPower = amount * multiplier;
       for (int i = 0; i < list.size(); i++) {
         // lazily load a few pieces of data
@@ -269,6 +271,10 @@ public record SmeltingModule(RecipeType<? extends AbstractCookingRecipe> recipeT
             }
           }
         }
+      }
+      ModDataNBT current = tool.getPersistentData();
+      if (!list.equals(current.get(key, InventoryModule.GET_COMPOUND_LIST))) {
+        current.put(key, list);
       }
     }
   }
