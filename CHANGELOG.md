@@ -1,3 +1,13 @@
+# Moderner Foundrier 4.1.8.1
+First release of the fork, based on Modern Foundry 4.1.8.
+* Fixed tools losing persistent data written through `ToolStack`.
+    * `ModDataNBT` now reports every change, and `ToolStack` writes it back to the item. The active modifier, draw time, launcher ammo, tank and overslime used to stay in a copy of the item's custom data.
+    * Shields keep blocking, charged abilities work, and bows and crossbows draw at their real speed.
+* Fixed `modifier_hook` never running: `data/neoforge/loot_modifiers/global_loot_modifiers.json` was missing. Only `modifier_hook` is listed; the other generated loot modifiers stay off.
+* Fixed melted fluid from block loot landing in a copy of the tool. `ModifierLootModifier` copies the tank change back to the held tool when the held tool's tank hasn't changed in the meantime.
+* Fixed the Melting Pan deleting drops it couldn't melt. `force_melting` is no longer read, and `MeltingFluidEffectiveModule` ignores the tank's contents.
+* Renamed the mod to Moderner Foundrier, and added the `moderner_foundrier` mod property so addons can detect these fixes.
+
 # Unreleased
 * Fixed multiplayer clients disconnecting while joining when modifier synchronization arrives before the client world exists.
     * Enchantment mappings now resolve through the registry access carried by NeoForge's network buffer.

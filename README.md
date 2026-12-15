@@ -1,3 +1,26 @@
+# Moderner Foundrier
+
+Moderner Foundrier is a fork of [Modern Foundry](https://github.com/Modern-Mods/ModernFoundry) 4.1.8 for NeoForge 1.21.1 that fixes bugs in tools and the Melting Pan. It keeps Modern Foundry's `modernfoundry` mod ID, item IDs and Java packages, so you can swap it in for the Modern Foundry jar in an existing world, and addons made for Modern Foundry still work. Install one or the other, not both.
+
+## Fixes
+
+* Tools save their persistent data to the item. Shields keep blocking while you hold right click, charged abilities such as Springing, Flinging and Throwing charge, bows and crossbows draw at their real speed, and tool tanks and overslime keep their contents. Modern Foundry 4.1.8 edited a copy of the item's data and dropped those changes.
+* The `modifier_hook` loot modifier is registered, so Melting, Autosmelt and the other modifiers that change drops run on block and mob loot.
+* The Melting Pan's fluid goes into the pan you are holding. Minecraft computes block drops with a copy of the held tool, and the fluid used to stay in that copy.
+* The Melting Pan keeps every drop it can't melt: items without a melting recipe, items whose fluid differs from the tank's, and items that don't fit. A full tank or a different fluid no longer makes the pan count as the wrong tool for a block, which used to make the block drop nothing.
+
+Still off, as in Modern Foundry 4.1.8: the Wither Bone, Tasty bacon, Chrysophilite and Lustrous loot modifiers are not registered.
+
+## Building
+
+Run `./gradlew build` with JDK 21. The jar is `build/libs/ModernerFoundrier-1.21.1-4.1.8.1-NeoForge.jar`, and `./gradlew test` runs the unit tests.
+
+## License
+
+MIT, like Modern Foundry and the Tinkers' Construct code it ports. See [LICENSE](LICENSE).
+
+## About Modern Foundry
+
 ![Header](https://i.imgur.com/AqONaeU.png)
 
 ## Forge tools. Refine materials. Make the result yours.

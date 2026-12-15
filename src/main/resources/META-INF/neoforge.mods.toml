@@ -1,18 +1,22 @@
 modLoader="javafml"
 loaderVersion="${loader_range}"
-issueTrackerURL="https://github.com/Modern-Mods/ModernFoundry/issues"
 logoFile="logo.png"
 license="MIT"
 
 [[mods]]
     modId="modernfoundry"
     version="${version}"
-    displayName="Modern Foundry"
-    authors="Modern Mods"
+    displayName="Moderner Foundrier"
+    authors="Modern Mods; Moderner Foundrier fork by mintysheep"
+    credits="Fork of Modern Foundry by Modern Mods, a port of Tinkers' Construct by SlimeKnights"
     description='''
-Build tools, refine materials, and master the Modern Foundry.
+Modern Foundry 4.1.8 with bug fixes. Shields keep blocking, charged abilities and bows work, and the Melting Pan fills its tank and keeps the drops it can't melt. It uses the modernfoundry mod ID, so it replaces Modern Foundry in existing worlds.
     '''
-    displayURL="https://github.com/Modern-Mods/ModernFoundry"
+    displayURL="https://github.com/mintysheep/ModernerFoundrier"
+
+# Tells addons that patch Modern Foundry bugs (e.g. Foundry Naturalist) that this jar already has the fixes listed in README.md
+[modproperties.modernfoundry]
+    moderner_foundrier = true
     
 [[dependencies.modernfoundry]]
     modId="neoforge"
