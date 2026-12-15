@@ -8,6 +8,7 @@ import net.minecraft.sounds.SoundEvents;
 import net.minecraft.world.entity.SlotAccess;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.inventory.ClickAction;
+import net.minecraft.world.inventory.InventoryMenu;
 import net.minecraft.world.inventory.Slot;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
@@ -99,11 +100,36 @@ public class CreativeSlotItem extends Item {
     return player.isCreative() || (Config.COMMON.quickApplyToolModifiersSurvival.get() && player.hasPermissions(HiltCommand.PERMISSION_GAME_COMMANDS));
   }
 
+  /**
+   * Whether this side applies a creative slot or modifier crystal click. The server always does.
+   * The client applies only in creative mode in the player's own inventory (the creative screen counts), as the server never sees those clicks; in other menus the server handles them.
+   */
+  public static boolean canApplyOnSide(boolean clientSide, boolean creative, int containerId) {
+    return !clientSide || (creative && containerId == InventoryMenu.CONTAINER_ID);
+  }
+
+  /** {@link #canApplyOnSide(boolean, boolean, int)} for the player's side, game mode and open menu. */
+  public static boolean canApplyOnSide(Player player) {
+    return canApplyOnSide(player.level().isClientSide, player.isCreative(), player.containerMenu.containerId);
+  }
+
+  /** Returns a copy of the creative slot {@code counts} with {@code change} added to {@code slotName}; a count that reaches 0 is removed. */
+  public static CompoundTag withSlotCount(CompoundTag counts, String slotName, int change) {
+    CompoundTag updated = counts.copy();
+    int count = updated.getInt(slotName) + change;
+    if (count == 0) {
+      updated.remove(slotName);
+    } else {
+      updated.putInt(slotName, count);
+    }
+    return updated;
+  }
+
   /** Common logic between two stack methods */
   private static boolean handleStackOn(ItemStack stack, ItemStack toolItem, Player player, int amount) {
     SlotType slotType = getSlot(stack);
     if (slotType != null && !toolItem.isEmpty() && toolItem.is(TinkerTags.Items.MODIFIABLE)) {
-      if (!player.level().isClientSide || (player.isCreative() && player.containerMenu.getType() == null)) {
+      if (canApplyOnSide(player)) {
         if (canApply(player)) {
           ToolStack tool = ToolStack.from(toolItem);
           // do nothing if the tool already has 0 slots and we are removing
@@ -111,38 +137,23 @@ public class CreativeSlotItem extends Item {
             return true;
           }
 
-          // find the tool data
-          ModDataNBT persistentData = tool.getPersistentData();
-          CompoundTag slots;
-          if (persistentData.contains(CreativeSlotModifier.KEY_SLOTS, Tag.TAG_COMPOUND)) {
-            slots = persistentData.getCompound(CreativeSlotModifier.KEY_SLOTS);
-          } else {
-            slots = new CompoundTag();
-            persistentData.put(CreativeSlotModifier.KEY_SLOTS, slots);
-          }
-
-          // add the slot
-          String name = slotType.getName();
-          int updated = slots.getInt(name) + amount;
-          if (updated == 0) {
-            slots.remove(name);
-          } else {
-            slots.putInt(name, updated);
-          }
-
-          // if no slot remain in the creative modifier, remove it
           ModifierId creative = TinkerModifiers.creativeSlot.getId();
           int currentLevel = tool.getModifierLevel(creative);
+          // put the new counts rather than editing the stored compound: only put and remove reach the item stack
+          ModDataNBT persistentData = tool.getPersistentData();
+          CompoundTag slots = withSlotCount(persistentData.getCompound(CreativeSlotModifier.KEY_SLOTS), slotType.getName(), amount);
           if (slots.isEmpty()) {
             // if no slots exist anymore, remove the creative modifier
             persistentData.remove(CreativeSlotModifier.KEY_SLOTS);
             tool.removeModifier(creative, currentLevel);
-          } else if (currentLevel == 0) {
-            // add creative modifier if needed
-            tool.addModifier(creative, 1);
           } else {
-            // neither add or removing modifier, just build it
-            tool.rebuildStats();
+            // counts go in first, the rebuild reads them
+            persistentData.put(CreativeSlotModifier.KEY_SLOTS, slots);
+            if (currentLevel == 0) {
+              tool.addModifier(creative, 1);
+            } else {
+              tool.rebuildStats();
+            }
           }
           if (amount > 0) {
             FluidTransferHelper.playUISound(player, SoundEvents.ENCHANTMENT_TABLE_USE);
