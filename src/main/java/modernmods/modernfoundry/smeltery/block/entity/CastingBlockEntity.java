@@ -41,6 +41,7 @@ import modernmods.modernfoundry.common.TinkerTags;
 import modernmods.modernfoundry.common.network.TinkerNetwork;
 import modernmods.modernfoundry.library.recipe.TinkerRecipeTypes;
 import modernmods.modernfoundry.library.recipe.casting.ICastingRecipe;
+import modernmods.modernfoundry.library.recipe.casting.CastPatterns;
 import modernmods.modernfoundry.library.recipe.molding.MoldingRecipe;
 import modernmods.modernfoundry.shared.block.entity.TableBlockEntity;
 import modernmods.modernfoundry.smeltery.TinkerSmeltery;
@@ -304,6 +305,8 @@ public abstract class CastingBlockEntity extends TableBlockEntity implements Wor
         ICastingRecipe recipe = currentRecipe.value();
         boolean consumed = recipe.isConsumed(castingInventory);
         ItemStack output = recipe.assemble(castingInventory, level.registryAccess());
+        // a gold cast burns its pattern away only if the pattern's material is flammable; otherwise both stay on the table
+        consumed = consumed && !CastPatterns.keepsPattern(output, getItem(INPUT));
         if (recipe.switchSlots() != lastRedstone) {
           if (!consumed) {
             setItem(OUTPUT, getItem(INPUT));
