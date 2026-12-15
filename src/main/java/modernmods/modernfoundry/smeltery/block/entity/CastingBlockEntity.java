@@ -42,6 +42,7 @@ import modernmods.modernfoundry.common.network.TinkerNetwork;
 import modernmods.modernfoundry.library.recipe.TinkerRecipeTypes;
 import modernmods.modernfoundry.library.recipe.casting.ICastingRecipe;
 import modernmods.modernfoundry.library.recipe.casting.CastPatterns;
+import modernmods.modernfoundry.library.recipe.molding.IMoldingContainer;
 import modernmods.modernfoundry.library.recipe.molding.MoldingRecipe;
 import modernmods.modernfoundry.shared.block.entity.TableBlockEntity;
 import modernmods.modernfoundry.smeltery.TinkerSmeltery;
@@ -176,6 +177,23 @@ public abstract class CastingBlockEntity extends TableBlockEntity implements Wor
         moldingInventory.setPattern(ItemStack.EMPTY);
         return;
       } else if (!held.isEmpty()) {
+        // the item on the table may be the pattern for the held material, such as a sand cast put onto an ingot
+        moldingInventory.setPattern(ItemStack.EMPTY);
+        MoldingInput reversed = new MoldingInput(held, input);
+        recipe = findMoldingRecipe(reversed);
+        if (recipe != null) {
+          ItemStack result = recipe.assemble(reversed, level.registryAccess());
+          result.onCraftedBy(level, player, 1);
+          // the molded material takes the bottom slot and the pattern stays on top, so it is picked up first
+          setItem(INPUT, result);
+          if (!recipe.isPatternConsumed()) {
+            setItem(OUTPUT, input);
+          }
+          level.updateNeighborsAt(this.worldPosition, this.getBlockState().getBlock());
+          held.shrink(1);
+          player.setItemInHand(hand, held.isEmpty() ? ItemStack.EMPTY : held);
+          return;
+        }
         // if no recipe was found using the held item, try to find a mold-less recipe to perform
         // this ensures that if a recipe happens "on pickup" you get consistent behavior, without this it would fall though to pick up normally
         moldingInventory.setPattern(ItemStack.EMPTY);
@@ -381,11 +399,17 @@ public abstract class CastingBlockEntity extends TableBlockEntity implements Wor
    */
   @Nullable
   private MoldingRecipe findMoldingRecipe() {
+    return findMoldingRecipe(moldingInventory);
+  }
+
+  /** Finds a molding recipe for {@code inventory}, or null if none matches. */
+  @Nullable
+  private MoldingRecipe findMoldingRecipe(IMoldingContainer inventory) {
     if (level == null) return null;
-    if (lastMoldingRecipe != null && lastMoldingRecipe.matches(moldingInventory, level)) {
+    if (lastMoldingRecipe != null && lastMoldingRecipe.matches(inventory, level)) {
       return lastMoldingRecipe;
     }
-    Optional<RecipeHolder<MoldingRecipe>> newRecipe = level.getRecipeManager().getRecipeFor(moldingType, moldingInventory, level);
+    Optional<RecipeHolder<MoldingRecipe>> newRecipe = level.getRecipeManager().getRecipeFor(moldingType, inventory, level);
     if (newRecipe.isPresent()) {
       lastMoldingRecipe = newRecipe.get().value();
       return lastMoldingRecipe;
@@ -652,5 +676,18 @@ public abstract class CastingBlockEntity extends TableBlockEntity implements Wor
   @Nullable
   public static <CAST extends CastingBlockEntity, RET extends BlockEntity> BlockEntityTicker<RET> getTicker(Level level, BlockEntityType<RET> check, BlockEntityType<CAST> casting) {
     return BlockEntityHelper.castTicker(check, casting, level.isClientSide ? CLIENT_TICKER : SERVER_TICKER);
+  }
+
+  /** Molding inventory with a material and pattern that are not in the table's slots, such as a held sand cast molded around the item on the table. */
+  private record MoldingInput(ItemStack material, ItemStack pattern) implements IMoldingContainer {
+    @Override
+    public ItemStack getMaterial() {
+      return material;
+    }
+
+    @Override
+    public ItemStack getPattern() {
+      return pattern;
+    }
   }
 }
