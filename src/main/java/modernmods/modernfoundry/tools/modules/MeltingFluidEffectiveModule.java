@@ -2,7 +2,6 @@ package modernmods.modernfoundry.tools.modules;
 
 import net.minecraft.world.level.block.state.BlockState;
 import modernmods.modernfoundry.compat.neoforged.neoforge.common.TierSortingRegistry;
-import net.neoforged.neoforge.fluids.FluidStack;
 import modernmods.hilt.data.loadable.primitive.BooleanLoadable;
 import modernmods.hilt.data.loadable.primitive.IntLoadable;
 import modernmods.hilt.data.loadable.record.RecordLoadable;
@@ -22,8 +21,9 @@ import modernmods.modernfoundry.library.tools.nbt.IToolStackView;
 import java.util.List;
 
 /**
- * Module that makes a tool effective based on whether it has a valid melting recipe and the result would fit in the tool's tank.
- * Note the former is possible with {@link IsEffectiveModule} using {@link modernmods.modernfoundry.library.json.predicate.TinkerPredicate#CAN_MELT_BLOCK}, but the latter requires tool context.
+ * Module that makes a tool with a tank effective on blocks that have a valid melting recipe at {@link #temperature}.
+ * Tank contents are deliberately ignored: a block whose fluid does not fit (full tank, other fluid) used to count as
+ * the wrong tool, and vanilla then dropped nothing. {@link MeltingModule#processLoot} only melts what fits and keeps the rest.
  */
 public record MeltingFluidEffectiveModule(IJsonPredicate<BlockState> predicate, int temperature, boolean ignoreTier) implements ToolModule, IsEffectiveToolHook {
   private static final List<ModuleHook<?>> DEFAULT_HOOKS = HookProvider.<MeltingFluidEffectiveModule>defaultHooks(ToolHooks.IS_EFFECTIVE);
@@ -45,23 +45,11 @@ public record MeltingFluidEffectiveModule(IJsonPredicate<BlockState> predicate, 
 
   @Override
   public boolean isToolEffective(IToolStackView tool, BlockState state) {
-    // outer predicate must match, typically this is a very inclusive predicate
-    if (predicate.matches(state)) {
-      // tool must have capacity
-      int capacity = ToolTankHelper.TANK_HELPER.getCapacity(tool);
-      if (capacity > 0) {
-        // tool must have available space
-        // we could check that the output fits but that's a little unreliable as there may be an ore multiplier and the drop might be different than the block
-        FluidStack currentFluid = ToolTankHelper.TANK_HELPER.getFluid(tool);
-        if (capacity > currentFluid.getAmount()) {
-          // new fluid must match current fluid
-          FluidStack meltingResult = MeltingRecipeLookup.findResult(state.getBlock(), temperature);
-          return (!meltingResult.isEmpty() && (currentFluid.isEmpty() || currentFluid.isFluidEqual(meltingResult)))
-                 // tier must also match
-                 && (ignoreTier || TierSortingRegistry.isCorrectTierForDrops(MiningTierToolHook.getTier(tool), state));
-        }
-      }
-    }
-    return false;
+    // outer predicate and a tank are required; the tank's contents are not (see class doc)
+    return predicate.matches(state)
+           && ToolTankHelper.TANK_HELPER.getCapacity(tool) > 0
+           && !MeltingRecipeLookup.findResult(state.getBlock(), temperature).isEmpty()
+           // tier must also match
+           && (ignoreTier || TierSortingRegistry.isCorrectTierForDrops(MiningTierToolHook.getTier(tool), state));
   }
 }

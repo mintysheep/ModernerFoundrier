@@ -8,9 +8,7 @@ import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.projectile.Projectile;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.Level;
-import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.storage.loot.LootContext;
-import net.minecraft.world.level.storage.loot.parameters.LootContextParams;
 import net.neoforged.neoforge.fluids.FluidStack;
 import modernmods.hilt.data.loadable.record.RecordLoadable;
 import modernmods.modernfoundry.TConstruct;
@@ -34,7 +32,6 @@ import modernmods.modernfoundry.library.recipe.melting.IMeltingContainer;
 import modernmods.modernfoundry.library.recipe.melting.IMeltingContainer.IOreRate;
 import modernmods.modernfoundry.library.recipe.melting.IMeltingRecipe;
 import modernmods.modernfoundry.library.tools.context.ToolAttackContext;
-import modernmods.modernfoundry.library.tools.definition.module.ToolHooks;
 import modernmods.modernfoundry.library.tools.nbt.IToolStackView;
 import modernmods.modernfoundry.smeltery.block.entity.module.EntityMeltingModule;
 
@@ -53,7 +50,10 @@ import static modernmods.modernfoundry.library.tools.capability.fluid.ToolTankHe
  */
 public record MeltingModule(LevelingInt temperature, LevelingInt nuggetsPerMetal, LevelingInt shardsPerGem, ModifierCondition<IToolStackView> condition) implements ModifierModule, MeleeHitModifierHook, MonsterMeleeHitModifierHook.RedirectAfter, LauncherHitModifierHook, ProcessLootModifierHook, ConditionalModule<IToolStackView>, IMeltingContainer, IOreRate {
   private static final List<ModuleHook<?>> DEFAULT_HOOKS = HookProvider.<MeltingModule>defaultHooks(ModifierHooks.MELEE_HIT, ModifierHooks.MONSTER_MELEE_HIT, ModifierHooks.LAUNCHER_HIT, ModifierHooks.PROCESS_LOOT);
-  /** Volatile data flag which makes a tool always melt regardless of tank space */
+  /**
+   * Volatile data flag set by the Melting Pan. No longer read: when honored it deleted every drop that could not melt
+   * into the tank (wrong fluid, no recipe, no room). Kept so existing tool definitions and datapacks still load.
+   */
   public static final ResourceLocation FORCE_MELTING = TConstruct.getResource("force_melting");
 
   public static final RecordLoadable<MeltingModule> LOADER = RecordLoadable.create(
@@ -144,15 +144,7 @@ public record MeltingModule(LevelingInt temperature, LevelingInt nuggetsPerMetal
       return;
     }
 
-    // allow tools to decide that we *must* melt the drops
-    // for harvestable blocsk though, ignore that flag if the block was not effective (so we don't delete
-    boolean forceMelt = tool.getVolatileData().getBoolean(FORCE_MELTING);
-    if (forceMelt && context.hasParam(LootContextParams.BLOCK_STATE)) {
-      BlockState state = context.getParam(LootContextParams.BLOCK_STATE);
-      forceMelt = tool.getHook(ToolHooks.IS_EFFECTIVE).isToolEffective(tool, state);
-    }
-
-    // try melting each item dropped
+    // try melting each item dropped; anything that does not melt into the tank's fluid or does not fit stays a drop
     Level world = context.getLevel();
     Iterator<ItemStack> iterator = generatedLoot.iterator();
     boolean isDirty = false;
@@ -161,24 +153,16 @@ public record MeltingModule(LevelingInt temperature, LevelingInt nuggetsPerMetal
       FluidStack output = meltItem(modifier, stack, world);
       // fluid must match tank fluid
       if (!output.isEmpty() && (current.isEmpty() || current.isFluidEqual(output))) {
-        int amount;
-
-        // if forced to melt, melt everything regardless, fluid handler will ensure we don't overflow
-        if (forceMelt) {
-          amount = output.getAmount() * stack.getCount();
+        // only melt what we have space for. Determine how many copies we can melt.
+        int maxCopies = Math.min((capacity - current.getAmount()) / output.getAmount(), stack.getCount());
+        if (maxCopies <= 0) {
+          continue;
+        }
+        int amount = output.getAmount() * maxCopies;
+        // if it shrunk to empty, remove
+        stack.shrink(maxCopies);
+        if (stack.isEmpty()) {
           iterator.remove();
-        } else {
-          // if not forced, then only melt what we have space for. Determine how many copies we can melt.
-          int maxCopies = Math.min((capacity - current.getAmount()) / output.getAmount(), stack.getCount());
-          if (maxCopies <= 0) {
-            continue;
-          }
-          amount = output.getAmount() * maxCopies;
-          // if it shrunk to empty, remove
-          stack.shrink(maxCopies);
-          if (stack.isEmpty()) {
-            iterator.remove();
-          }
         }
         // update the stored fluid
         if (current.isEmpty()) {
@@ -188,9 +172,6 @@ public record MeltingModule(LevelingInt temperature, LevelingInt nuggetsPerMetal
           current.grow(amount);
         }
         isDirty = true;
-      } else if (forceMelt) {
-        // if forced to melt, anything unmeltable is deleted
-        iterator.remove();
       }
     }
     if (isDirty) {
