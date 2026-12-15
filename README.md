@@ -1,6 +1,6 @@
 # Moderner Foundrier
 
-Moderner Foundrier is a fork of [Modern Foundry](https://github.com/Modern-Mods/ModernFoundry) 4.1.8 for NeoForge 1.21.1 that fixes bugs in tools and the Melting Pan. It keeps Modern Foundry's `modernfoundry` mod ID, item IDs and Java packages, so you can swap it in for the Modern Foundry jar in an existing world, and addons made for Modern Foundry still work. Install one or the other, not both.
+Moderner Foundrier is a fork of [Modern Foundry](https://github.com/Modern-Mods/ModernFoundry) 4.1.8 for NeoForge 1.21.1 that fixes bugs in tools, the Melting Pan, tables and the smeltery. It keeps Modern Foundry's `modernfoundry` mod ID, item IDs and Java packages, so you can swap it in for the Modern Foundry jar in an existing world, and addons made for Modern Foundry still work. Install one or the other, not both.
 
 ## Fixes
 
@@ -8,12 +8,19 @@ Moderner Foundrier is a fork of [Modern Foundry](https://github.com/Modern-Mods/
 * The `modifier_hook` loot modifier is registered, so Melting, Autosmelt and the other modifiers that change drops run on block and mob loot.
 * The Melting Pan's fluid goes into the pan you are holding. Minecraft computes block drops with a copy of the held tool, and the fluid used to stay in that copy.
 * The Melting Pan keeps every drop it can't melt: items without a melting recipe, items whose fluid differs from the tank's, and items that don't fit. A full tank or a different fluid no longer makes the pan count as the wrong tool for a block, which used to make the block drop nothing.
+* Tool inventories keep their items. Whatever you put in a tool belt, a quiver, the Smelting modifier's slots or any other tool inventory used to vanish, because only the slot number was saved. Enchanted items can go in them too.
+* The Smelting modifier saves its cooking progress and what it cooks.
+* Other mods can reach a tool's inventory, tank and energy. Modern Foundry 4.1.8 never registered those capabilities with NeoForge.
+* Creative slot items add and remove slots again. Using one, or a modifier crystal, in the creative inventory no longer throws an error.
+* Breaking a crafting station, part builder, tinker station, modifier worktable, anvil, casting table or basin, casting tank, melter, heater or duct drops what was inside it. Modern Foundry 4.1.8 deleted the contents.
+* Switching station tabs leaves the cursor where it was.
+* With an empty hand and a Modern Foundry chestplate on, right-clicking a block works the same as without the chestplate. A Create depot, for example, gives back its item.
 
 Still off, as in Modern Foundry 4.1.8: the Wither Bone, Tasty bacon, Chrysophilite and Lustrous loot modifiers are not registered.
 
 ## Building
 
-Run `./gradlew build` with JDK 21. The jar is `build/libs/ModernerFoundrier-1.21.1-4.1.8.1-NeoForge.jar`, and `./gradlew test` runs the unit tests.
+Run `./gradlew build` with JDK 21. The jar is `build/libs/ModernerFoundrier-1.21.1-4.1.8.2-NeoForge.jar`, and `./gradlew test` runs the unit tests.
 
 ## License
 

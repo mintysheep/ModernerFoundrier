@@ -1,3 +1,18 @@
+# Moderner Foundrier 4.1.8.2
+Fixes from open upstream pull requests, tested and corrected where they had bugs, plus one bug found while testing them.
+* Fixed tool inventories never saving items (upstream pull request 18 by banks117).
+    * `TagUtil.saveItem(stack, tag)` now writes into `tag`. `ItemStack.save` only returns a merged copy, so `InventoryModule.writeStack` saved nothing but the slot number.
+    * `InventoryModule.setStack` puts a new list built by the pure `InventoryModule.withSlotEntry` instead of editing the stored list in place.
+* Fixed the Smelting modifier losing its progress and results (upstream pull request 18).
+    * `SmeltingModule.cookItems` edits a detached copy of its input list and saves it once at the end. The pull request saved the live list at the end, which still duplicated an item when an unstarted entry came before one that finished in the same call.
+* Tools register NeoForge item, fluid and energy capabilities (upstream pull request 18). NeoForge never calls the Forge-era `initCapabilities` hook. `ToolStack.refreshTag` is removed.
+* Fixed creative slot items losing their slot counts (upstream pull request 18).
+* Fixed creative slot items and modifier crystals calling `getType()` on the creative screen's menu on the client, which throws for a menu without a type (upstream pull request 18). The new `CreativeSlotItem.canApplyOnSide` compares menu IDs instead.
+* Fixed tables and smeltery blocks deleting their contents when broken (upstream pull request 22 by leonardo2004). The new `DroppingInventoryBlock` looks up the inventory with the old block state and block entity.
+* Fixed station tab switches moving the cursor to the middle of the window (upstream pull request 17 by emeraldbanks).
+* Fixed empty-hand block use with a Modern Foundry chestplate skipping `useItemOn` (upstream pull request 23 by leonardo2004). It follows vanilla's order and fires vanilla's advancement triggers.
+* Fixed enchanted items throwing an error when stored in a tool inventory. `TagUtil` saves and loads items with the running game's registries, from the new `TagUtil.currentRegistries`, instead of the built-in registries alone.
+
 # Moderner Foundrier 4.1.8.1
 First release of the fork, based on Modern Foundry 4.1.8.
 * Fixed tools losing persistent data written through `ToolStack`.
