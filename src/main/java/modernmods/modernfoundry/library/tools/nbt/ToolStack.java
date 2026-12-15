@@ -12,7 +12,6 @@ import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.Level;
 import net.neoforged.neoforge.items.ItemHandlerHelper;
-import org.jetbrains.annotations.ApiStatus.Internal;
 import modernmods.modernfoundry.TConstruct;
 import modernmods.modernfoundry.common.TinkerTags;
 import modernmods.modernfoundry.common.config.Config;
@@ -292,18 +291,6 @@ public class ToolStack implements IToolStackView {
     this.volatileModData = null;
     this.persistentModData = null;
     this.restrictedNBT = null;
-  }
-
-  /** Updates the tool stack instance to match the given item stack */
-  @Internal
-  public void refreshTag(ItemStack stack) {
-    CompoundTag tag = TagUtil.getTag(stack);
-    if (tag == null) {
-      tag = new CompoundTag();
-      TagUtil.setTag(stack, tag);
-    }
-    this.nbt = tag;
-    clearCache();
   }
 
   /** Creates an item stack from this tool stack */
