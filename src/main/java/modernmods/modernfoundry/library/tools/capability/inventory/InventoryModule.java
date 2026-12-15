@@ -156,49 +156,45 @@ public class InventoryModule implements ModifierModule, InventoryModifierHook, V
   @Override
   public void setStack(IToolStackView tool, ModifierEntry modifier, int slot, ItemStack stack) {
     if (slot < getSlots(tool, modifier)) {
-      ListTag list;
       ModDataNBT modData = tool.getPersistentData();
-      // if the tag exists, fetch it
       ResourceLocation key = getKey(modifier.getModifier());
-      int insertIndex = 0;
-      if (modData.contains(key, Tag.TAG_LIST)) {
-        list = modData.get(key, GET_COMPOUND_LIST);
-        // first, try to find an existing stack in the slot
-        for (int i = 0; i < list.size(); i++) {
-          CompoundTag compound = list.getCompound(i);
-          int listSlot = compound.getInt(TAG_SLOT);
-          if (listSlot == slot) {
-            if (stack.isEmpty()) {
-              list.remove(i);
-            } else {
-              compound.getAllKeys().clear();
-              writeStack(stack, slot, compound);
-            }
-            return;
-          // try to keep the stacks in order by inserting after the last slot smaller than the target
-          } else if (listSlot < slot) {
-            insertIndex = i + 1;
-          }
-        }
-      } else if (stack.isEmpty()) {
-        // nothing to do if empty
-        return;
-      } else {
-        list = new ListTag();
-        modData.put(key, list);
-      }
-
-      // list did not contain the slot, so add it
-      if (!stack.isEmpty()) {
-        CompoundTag compound = writeStack(stack, slot, new CompoundTag());
-        // if out of bounds, just put at the end. Shouldn't happen
-        if (insertIndex > list.size()) {
-          list.add(compound);
-        } else {
-          list.add(insertIndex, compound);
-        }
+      ListTag stored = modData.get(key, GET_COMPOUND_LIST);
+      ListTag updated = withSlotEntry(stored, slot, stack.isEmpty() ? null : writeStack(stack, slot, new CompoundTag()));
+      // put a new list rather than editing the stored one: only put reaches the item stack
+      if (!updated.equals(stored)) {
+        modData.put(key, updated);
       }
     }
+  }
+
+  /**
+   * Returns a new list of slot entries: {@code entries} with the first entry for {@code slot} replaced by {@code entry}, or removed if {@code entry} is null.
+   * A slot with no entry yet is inserted after the last entry with a lower slot, so a sorted list stays sorted.
+   * {@code entries} is not modified; the result shares its unchanged entries.
+   */
+  public static ListTag withSlotEntry(ListTag entries, int slot, @Nullable CompoundTag entry) {
+    int matchIndex = -1;
+    int insertIndex = 0;
+    for (int i = 0; i < entries.size() && matchIndex < 0; i++) {
+      int entrySlot = entries.getCompound(i).getInt(TAG_SLOT);
+      if (entrySlot == slot) {
+        matchIndex = i;
+      } else if (entrySlot < slot) {
+        insertIndex = i + 1;
+      }
+    }
+    ListTag result = new ListTag();
+    result.addAll(entries);
+    if (matchIndex >= 0) {
+      if (entry == null) {
+        result.remove(matchIndex);
+      } else {
+        result.set(matchIndex, entry);
+      }
+    } else if (entry != null) {
+      result.add(insertIndex, entry);
+    }
+    return result;
   }
 
 

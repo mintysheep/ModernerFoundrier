@@ -83,9 +83,17 @@ public final class TagUtil {
     return ItemStack.parseOptional(BUILTIN_LOOKUP, tag);
   }
 
-  /** Saves an item stack using the built-in registry lookup. */
+  /** Saves a non-empty item stack to a new tag using the built-in registry lookup. */
+  public static CompoundTag saveItem(ItemStack stack) {
+    return (CompoundTag)stack.save(BUILTIN_LOOKUP);
+  }
+
+  /**
+   * Saves a non-empty item stack into {@code tag} and returns {@code tag}. Keys the item uses are replaced; other keys are kept.
+   * {@link ItemStack#save(net.minecraft.core.HolderLookup.Provider, net.minecraft.nbt.Tag)} only returns a merged copy, so callers that relied on {@code tag} itself lost the item.
+   */
   public static CompoundTag saveItem(ItemStack stack, CompoundTag tag) {
-    return (CompoundTag)stack.save(BUILTIN_LOOKUP, tag);
+    return tag.merge(saveItem(stack));
   }
 
   /** Creates a fluid stack and applies the custom data tag if present. */
