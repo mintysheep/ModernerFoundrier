@@ -1,7 +1,6 @@
 package modernmods.modernfoundry.library.tools.nbt;
 
 import lombok.AccessLevel;
-import lombok.AllArgsConstructor;
 import lombok.EqualsAndHashCode;
 import lombok.Getter;
 import net.minecraft.nbt.CompoundTag;
@@ -9,19 +8,29 @@ import net.minecraft.nbt.ListTag;
 import net.minecraft.nbt.Tag;
 import net.minecraft.resources.ResourceLocation;
 
+import javax.annotation.Nullable;
 import java.util.function.BiFunction;
 
 /**
  * NBT representing extra data on the tool for modifiers, with a wrapper around the compound for to enforce namespacing data.
  * On a typical tool, there are two copies of this class, one for persistent data, and one that rebuilds when the modifiers refresh.
  * Note unlike other NBT classes, the data inside this one is mutable as most of it is directly used by the tools.
+ * Item custom data is an immutable copy on 1.21, so an owner that must persist writes (e.g. {@link ToolStack}) registers
+ * a {@link #setChangeListener(Runnable) change listener}; every mutator below calls {@link #markDirty()}.
  */
 @EqualsAndHashCode
-@AllArgsConstructor(access = AccessLevel.PROTECTED)
 public class ModDataNBT implements IModDataView {
   /** Compound representing modifier data */
   @Getter(AccessLevel.PROTECTED)
   private final CompoundTag data;
+  /** Called after each mutation so the owner can write the data back to its stack; not part of equality */
+  @Nullable
+  @EqualsAndHashCode.Exclude
+  private Runnable changeListener;
+
+  protected ModDataNBT(CompoundTag data) {
+    this.data = data;
+  }
 
   /**
    * Creates a new mod data containing empty data
@@ -58,6 +67,7 @@ public class ModDataNBT implements IModDataView {
    */
   public void put(ResourceLocation name, Tag nbt) {
     data.put(name.toString(), nbt);
+    markDirty();
   }
 
   /**
@@ -67,6 +77,7 @@ public class ModDataNBT implements IModDataView {
    */
   public void putInt(ResourceLocation name, int value) {
     data.putInt(name.toString(), value);
+    markDirty();
   }
 
   /**
@@ -76,6 +87,7 @@ public class ModDataNBT implements IModDataView {
    */
   public void putBoolean(ResourceLocation name, boolean value) {
     data.putBoolean(name.toString(), value);
+    markDirty();
   }
 
   /**
@@ -85,6 +97,7 @@ public class ModDataNBT implements IModDataView {
    */
   public void putFloat(ResourceLocation name, float value) {
     data.putFloat(name.toString(), value);
+    markDirty();
   }
 
   /**
@@ -94,6 +107,7 @@ public class ModDataNBT implements IModDataView {
    */
   public void putString(ResourceLocation name, String value) {
     data.putString(name.toString(), value);
+    markDirty();
   }
 
   /**
@@ -102,6 +116,25 @@ public class ModDataNBT implements IModDataView {
    */
   public void remove(ResourceLocation name) {
     data.remove(name.toString());
+    markDirty();
+  }
+
+
+  /* Change tracking */
+
+  /**
+   * Sets the callback run after every mutation, replacing any previous one.
+   * @param listener  Callback, or null to stop tracking
+   */
+  public void setChangeListener(@Nullable Runnable listener) {
+    this.changeListener = listener;
+  }
+
+  /** Notifies the change listener, if any. Subclasses call this after mutating {@link #getData()} directly. */
+  protected void markDirty() {
+    if (changeListener != null) {
+      changeListener.run();
+    }
   }
 
 
@@ -119,6 +152,7 @@ public class ModDataNBT implements IModDataView {
   public void copyFrom(CompoundTag data) {
     this.data.getAllKeys().clear();
     this.data.merge(data);
+    markDirty();
   }
 
   /**

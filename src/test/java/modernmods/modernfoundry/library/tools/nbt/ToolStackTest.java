@@ -3,6 +3,8 @@ package modernmods.modernfoundry.library.tools.nbt;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.nbt.ListTag;
 import net.minecraft.nbt.Tag;
+import net.minecraft.nbt.IntTag;
+import net.minecraft.resources.ResourceLocation;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
 import net.minecraft.world.item.Tiers;
@@ -11,6 +13,7 @@ import org.junit.jupiter.api.Test;
 import modernmods.modernfoundry.fixture.MaterialFixture;
 import modernmods.modernfoundry.fixture.ToolDefinitionFixture;
 import modernmods.modernfoundry.library.modifiers.ModifierFixture;
+import modernmods.modernfoundry.library.modifiers.hook.interaction.GeneralInteractionModifierHook;
 import modernmods.modernfoundry.library.tools.SlotType;
 import modernmods.modernfoundry.library.tools.definition.ToolDefinition;
 import modernmods.modernfoundry.library.tools.helper.ToolDamageUtil;
@@ -441,5 +444,89 @@ class ToolStackTest extends ToolItemTest {
     toolStack.addModifier(ModifierFixture.TEST_1, 2);
     assertThat(toolStack.getVolatileData()).isNotEqualTo(volatileData);
     assertThat(toolStack.getModifiers().getLevel(ModifierFixture.TEST_1)).isEqualTo(2);
+  }
+
+
+  /* Persistent data write-through: item custom data is an immutable copy on 1.21, so ToolStack must write mod data back */
+
+  private static final ResourceLocation DATA_KEY = ResourceLocation.fromNamespaceAndPath("test", "data_key");
+
+  /** Reads persistent data through a fresh view, as other code (e.g. Item#getUseDuration) does */
+  private ModDataNBT freshData() {
+    return ToolStack.from(testItemStack).getPersistentData();
+  }
+
+  @Test
+  void persistentData_writeReachesStack() {
+    ToolStack.from(testItemStack).getPersistentData().putString(DATA_KEY, "value");
+    assertThat(freshData().getString(DATA_KEY)).overridingErrorMessage("persistent data write was not transferred to the original stack").isEqualTo("value");
+  }
+
+  @Test
+  void persistentData_writeSurvivesRereadOnSameView() {
+    ToolStack tool = ToolStack.from(testItemStack);
+    tool.getPersistentData().putInt(DATA_KEY, 5);
+    // getPersistentData refreshes from the stack first; an unsynced write would be discarded here
+    assertThat(tool.getPersistentData().getInt(DATA_KEY)).isEqualTo(5);
+  }
+
+  @Test
+  void persistentData_everyMutatorReachesStack() {
+    ResourceLocation tagKey = ResourceLocation.fromNamespaceAndPath("test", "tag");
+    ResourceLocation boolKey = ResourceLocation.fromNamespaceAndPath("test", "bool");
+    ResourceLocation floatKey = ResourceLocation.fromNamespaceAndPath("test", "float");
+    ToolDataNBT data = ToolStack.from(testItemStack).getPersistentData();
+    data.put(tagKey, IntTag.valueOf(3));
+    data.putBoolean(boolKey, true);
+    data.putFloat(floatKey, 1.5f);
+    data.setSlots(SlotType.UPGRADE, 2);
+    ToolDataNBT fresh = ToolStack.from(testItemStack).getPersistentData();
+    assertThat(fresh.getInt(tagKey)).isEqualTo(3);
+    assertThat(fresh.getBoolean(boolKey)).isTrue();
+    assertThat(fresh.getFloat(floatKey)).isEqualTo(1.5f);
+    assertThat(fresh.getSlots(SlotType.UPGRADE)).isEqualTo(2);
+  }
+
+  @Test
+  void persistentData_removeReachesStack() {
+    ToolStack.from(testItemStack).getPersistentData().putInt(DATA_KEY, 1);
+    ToolStack.from(testItemStack).getPersistentData().remove(DATA_KEY);
+    assertThat(freshData().contains(DATA_KEY)).isFalse();
+  }
+
+  @Test
+  void persistentData_copyFromReplacesStackData() {
+    ToolStack.from(testItemStack).getPersistentData().putInt(DATA_KEY, 1);
+    CompoundTag replacement = new CompoundTag();
+    replacement.putInt("test:other", 2);
+    ToolStack.from(testItemStack).getPersistentData().copyFrom(replacement);
+    ModDataNBT fresh = freshData();
+    assertThat(fresh.contains(DATA_KEY)).isFalse();
+    assertThat(fresh.getInt(ResourceLocation.fromNamespaceAndPath("test", "other"))).isEqualTo(2);
+  }
+
+  @Test
+  void persistentData_copiedToolDoesNotWriteOriginal() {
+    ToolStack.copyFrom(testItemStack).getPersistentData().putInt(DATA_KEY, 7);
+    assertThat(freshData().contains(DATA_KEY)).overridingErrorMessage("copied ToolStack persistent data reached the original stack").isFalse();
+  }
+
+  @Test
+  void persistentData_updateStackCarriesWrites() {
+    ToolStack tool = ToolStack.copyFrom(testItemStack);
+    tool.getPersistentData().putInt(DATA_KEY, 4);
+    ItemStack target = testItemStack.copy();
+    tool.updateStack(target);
+    assertThat(ToolStack.from(target).getPersistentData().getInt(DATA_KEY)).isEqualTo(4);
+  }
+
+  @Test
+  void activeModifier_startAndFinishReachStack() {
+    ToolStack tool = ToolStack.from(testItemStack);
+    tool.addModifier(ModifierFixture.TEST_1, 1);
+    tool.getPersistentData().putString(GeneralInteractionModifierHook.KEY_ACTIVE_MODIFIER, ModifierFixture.TEST_1.toString());
+    assertThat(GeneralInteractionModifierHook.getActiveModifier(ToolStack.from(testItemStack)).getId()).isEqualTo(ModifierFixture.TEST_1);
+    GeneralInteractionModifierHook.finishUsing(ToolStack.from(testItemStack));
+    assertThat(freshData().contains(GeneralInteractionModifierHook.KEY_ACTIVE_MODIFIER)).overridingErrorMessage("finishUsing did not clear the stack").isFalse();
   }
 }

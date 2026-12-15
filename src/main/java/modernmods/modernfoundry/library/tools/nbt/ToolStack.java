@@ -704,6 +704,8 @@ public class ToolStack implements IToolStackView {
         syncStack();
         persistentModData = ToolDataNBT.readFromNBT(tag);
       }
+      // the data wraps a sub-compound of nbt, which is a copy of the stack's custom data; write each change back
+      persistentModData.setChangeListener(this::syncStack);
     }
     return persistentModData;
   }
