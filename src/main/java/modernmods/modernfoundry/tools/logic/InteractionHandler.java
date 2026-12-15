@@ -8,6 +8,7 @@ import net.minecraft.sounds.SoundEvents;
 import net.minecraft.stats.Stats;
 import net.minecraft.util.Mth;
 import net.minecraft.world.InteractionHand;
+import net.minecraft.world.ItemInteractionResult;
 import net.minecraft.world.InteractionResult;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.EquipmentSlot;
@@ -16,6 +17,7 @@ import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.context.UseOnContext;
 import net.minecraft.world.level.Level;
+import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.block.state.pattern.BlockInWorld;
 import net.minecraft.world.phys.BlockHitResult;
 import net.minecraft.world.phys.Vec3;
@@ -164,6 +166,28 @@ public class InteractionHandler {
     return InteractionResult.PASS;
   }
 
+  /**
+   * Uses a block with an empty hand in vanilla's order: {@link BlockState#useItemOn} first, then {@link BlockState#useWithoutItem} in the main hand if the block passes to it.
+   * Fires the advancement trigger vanilla fires for the step that succeeded. The event is cancelled afterwards, so a step skipped here never runs.
+   */
+  private static InteractionResult useBlockWithEmptyHand(BlockState state, Level level, Player player, InteractionHand hand, BlockPos pos, BlockHitResult trace) {
+    ItemInteractionResult itemResult = state.useItemOn(player.getItemInHand(hand), level, player, hand, trace);
+    if (itemResult.consumesAction()) {
+      if (player instanceof ServerPlayer serverPlayer) {
+        CriteriaTriggers.ITEM_USED_ON_BLOCK.trigger(serverPlayer, pos, ItemStack.EMPTY);
+      }
+      return itemResult.result();
+    }
+    if (itemResult == ItemInteractionResult.PASS_TO_DEFAULT_BLOCK_INTERACTION && hand == InteractionHand.MAIN_HAND) {
+      InteractionResult result = state.useWithoutItem(level, player, trace);
+      if (result.consumesAction() && player instanceof ServerPlayer serverPlayer) {
+        CriteriaTriggers.DEFAULT_BLOCK_USE.trigger(serverPlayer, pos);
+      }
+      return result;
+    }
+    return InteractionResult.PASS;
+  }
+
   /** Implements modifier hooks for a chestplate right clicking a block with an empty hand */
   @SubscribeEvent(priority = EventPriority.LOWEST)
   static void chestplateInteractWithBlock(PlayerInteractEvent.RightClickBlock event) {
@@ -199,11 +223,8 @@ public class InteractionHandler {
         Level level = player.level();
         if (useBlock == TriState.TRUE || (useBlock != TriState.FALSE
                                          && (!player.isSecondaryUseActive() || player.getItemInHand(Util.getOpposite(hand)).doesSneakBypassUse(level, pos, player)))) {
-          InteractionResult result = level.getBlockState(pos).useWithoutItem(level, player, trace);
+          InteractionResult result = useBlockWithEmptyHand(level.getBlockState(pos), level, player, hand, pos, trace);
           if (result.consumesAction()) {
-            if (player instanceof ServerPlayer serverPlayer) {
-              CriteriaTriggers.ITEM_USED_ON_BLOCK.trigger(serverPlayer, pos, ItemStack.EMPTY);
-            }
             event.setCanceled(true);
             event.setCancellationResult(result);
             return;
