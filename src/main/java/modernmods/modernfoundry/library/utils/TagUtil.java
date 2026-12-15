@@ -12,15 +12,32 @@ import net.minecraft.nbt.NbtUtils;
 import net.minecraft.nbt.Tag;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.component.CustomData;
+import net.minecraft.server.MinecraftServer;
 import net.minecraft.world.level.material.Fluid;
 import net.neoforged.neoforge.fluids.FluidStack;
+import net.neoforged.neoforge.server.ServerLifecycleHooks;
+import modernmods.hilt.client.SafeClientAccess;
 
 import javax.annotation.Nullable;
 
 /** Helpers related to Tag */
 @NoArgsConstructor(access = AccessLevel.PRIVATE)
 public final class TagUtil {
+  /** Built-in registries only. Items saved or loaded with these lose components from data-driven registries, such as enchantments. */
   public static final HolderLookup.Provider BUILTIN_LOOKUP = RegistryAccess.fromRegistryOfRegistries(BuiltInRegistries.REGISTRY);
+
+  /**
+   * The running game's registries: the server's if this process runs one, otherwise the client level's.
+   * Falls back to {@link #BUILTIN_LOOKUP} when there is neither, such as on the title screen.
+   */
+  public static HolderLookup.Provider currentRegistries() {
+    MinecraftServer server = ServerLifecycleHooks.getCurrentServer();
+    if (server != null) {
+      return server.registryAccess();
+    }
+    RegistryAccess client = SafeClientAccess.getRegistryAccess();
+    return client != null ? client : BUILTIN_LOOKUP;
+  }
 
   /* Helper functions */
 
@@ -80,12 +97,12 @@ public final class TagUtil {
 
   /** Reads an item stack using the built-in registry lookup. */
   public static ItemStack readItem(CompoundTag tag) {
-    return ItemStack.parseOptional(BUILTIN_LOOKUP, tag);
+    return ItemStack.parseOptional(currentRegistries(), tag);
   }
 
-  /** Saves a non-empty item stack to a new tag using the built-in registry lookup. */
+  /** Saves a non-empty item stack to a new tag using {@link #currentRegistries()}. */
   public static CompoundTag saveItem(ItemStack stack) {
-    return (CompoundTag)stack.save(BUILTIN_LOOKUP);
+    return (CompoundTag)stack.save(currentRegistries());
   }
 
   /**
