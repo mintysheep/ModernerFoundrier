@@ -1,6 +1,6 @@
 # Moderner Foundrier
 
-Moderner Foundrier is a fork of [Modern Foundry](https://github.com/Modern-Mods/ModernFoundry) 4.1.8 for NeoForge 1.21.1 that fixes bugs in tools, the Melting Pan, tables and the smeltery. It keeps Modern Foundry's `modernfoundry` mod ID, item IDs and Java packages, so you can swap it in for the Modern Foundry jar in an existing world, and addons made for Modern Foundry still work. Install one or the other, not both.
+Moderner Foundrier is a fork of [Modern Foundry](https://github.com/Modern-Mods/ModernFoundry) 4.1.8 for NeoForge 1.21.1 that fixes bugs in tools, the Melting Pan, tables and the smeltery, and changes two things about casting tables. It keeps Modern Foundry's `modernfoundry` mod ID, item IDs and Java packages, so you can swap it in for the Modern Foundry jar in an existing world, and addons made for Modern Foundry still work. Install one or the other, not both.
 
 ## Fixes
 
@@ -16,11 +16,16 @@ Moderner Foundrier is a fork of [Modern Foundry](https://github.com/Modern-Mods/
 * Switching station tabs leaves the cursor where it was.
 * With an empty hand and a Modern Foundry chestplate on, right-clicking a block works the same as without the chestplate. A Create depot, for example, gives back its item.
 
+## Casting table changes
+
+* You can also mold a sand cast by putting it onto the piece. Put an ingot, gem or tool part on an empty casting table and right-click it with a blank or shaped sand cast: the cast takes that shape, and the piece stays on top, so an empty hand takes it back first. Putting the piece onto the sand cast works as before.
+* A gold cast only burns away the item it's poured around when that item's material burns, like a stick or a wooden tool part. An iron ingot, a diamond or an iron pick head stays on the table next to the new cast. JEI still labels every gold cast recipe as using up the item.
+
 Still off, as in Modern Foundry 4.1.8: the Wither Bone, Tasty bacon, Chrysophilite and Lustrous loot modifiers are not registered.
 
 ## Building
 
-Run `./gradlew build` with JDK 21. The jar is `build/libs/ModernerFoundrier-1.21.1-4.1.8.2-NeoForge.jar`, and `./gradlew test` runs the unit tests.
+Run `./gradlew build` with JDK 21. The jar is `build/libs/ModernerFoundrier-1.21.1-4.1.8.3-NeoForge.jar`, and `./gradlew test` runs the unit tests.
 
 ## License
 

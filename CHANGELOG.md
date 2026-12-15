@@ -1,3 +1,8 @@
+# Moderner Foundrier 4.1.8.3
+Two casting table changes.
+* Right-clicking a casting table with a sand cast molds the cast around the item already on the table. The table tries the molding recipes with the held cast as the material and the table's item as the pattern. The result takes the bottom slot, the pattern moves to the top slot so an empty hand takes it first, and the hand loses one cast.
+* Gold casts keep their pattern unless the pattern's material is flammable. `CastPatterns.keepsPattern` looks at the items of the pattern's material, or at the pattern itself when it has none, and counts furnace fuel and blocks that catch fire as flammable. Other recipes with `cast_consumed` work as before, and JEI still shows gold cast recipes as consuming the cast.
+
 # Moderner Foundrier 4.1.8.2
 Fixes from open upstream pull requests, tested and corrected where they had bugs, plus one bug found while testing them.
 * Fixed tool inventories never saving items (upstream pull request 18 by banks117).
