@@ -38,6 +38,12 @@ public abstract class TableBlockEntity extends InventoryBlockEntity {
     super(tileEntityTypeIn, pos, state, name, false, inventorySize, maxStackSize);
   }
 
+  /** Station tabs open this menu while another one is open. Closing only on the server keeps the client screen, and with it the cursor position. */
+  @Override
+  public boolean shouldTriggerClientSideContainerClosingOnOpen() {
+    return false;
+  }
+
   /* Syncing */
 
   @Override

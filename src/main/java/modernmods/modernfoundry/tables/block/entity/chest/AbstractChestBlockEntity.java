@@ -51,6 +51,12 @@ public abstract class AbstractChestBlockEntity extends NameableBlockEntity {
     capability.invalidate();
   }
 
+  /** Station tabs open this menu while another one is open. Closing only on the server keeps the client screen, and with it the cursor position. */
+  @Override
+  public boolean shouldTriggerClientSideContainerClosingOnOpen() {
+    return false;
+  }
+
   @Nullable
   @Override
   public AbstractContainerMenu createMenu(int menuId, Inventory playerInventory, Player playerEntity) {
