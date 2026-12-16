@@ -1,6 +1,6 @@
 # Moderner Foundrier
 
-Moderner Foundrier is a fork of [Modern Foundry](https://github.com/Modern-Mods/ModernFoundry) 4.1.8 for NeoForge 1.21.1 that fixes bugs in tools, the Melting Pan, tables and the smeltery, and changes two things about casting tables. It keeps Modern Foundry's `modernfoundry` mod ID, item IDs and Java packages, so you can swap it in for the Modern Foundry jar in an existing world, and addons made for Modern Foundry still work. Install one or the other, not both.
+Moderner Foundrier is a fork of [Modern Foundry](https://github.com/Modern-Mods/ModernFoundry) 4.1.8 for NeoForge 1.21.1 that fixes bugs in tools, the Melting Pan, tables and the smeltery, changes two things about casting tables, and shows in Jade which of its tools can mine a block. It keeps Modern Foundry's `modernfoundry` mod ID, item IDs and Java packages, so you can swap it in for the Modern Foundry jar in an existing world, and addons made for Modern Foundry still work. Install one or the other, not both.
 
 ## Fixes
 
@@ -23,9 +23,20 @@ Moderner Foundrier is a fork of [Modern Foundry](https://github.com/Modern-Mods/
 
 Still off, as in Modern Foundry 4.1.8: the Wither Bone, Tasty bacon, Chrysophilite and Lustrous loot modifiers are not registered.
 
+## Jade
+
+With [Jade](https://www.curseforge.com/minecraft/mc-mods/jade) installed, the row of harvest tool icons Jade shows for a block also lists every Moderner Foundrier tool that can mine it, drawn in wood. A tool appears even when the block needs a higher tier than wood. A line under the block's name says whether the item in your hand is right for the block:
+
+* "✔ Right tool" in green: it mines the block at full speed and the block drops its items.
+* "✕ Wrong tool": the item isn't made for this block, like an empty hand on stone.
+* "✕ Tier too low": the item is made for this block but can't harvest it, like a wooden pickaxe on iron ore.
+* "✕ Tool is broken": the tool needs repairing.
+
+If the block needs a tier above wood, the line adds the lowest tier that works, as in "needs Stone or better". A red line means the block would drop nothing, and a yellow one means it only mines slowly. Blocks that no tool helps with, like glass, get no line. Jade lists the option as Foundry Harvest Tools, and it follows Jade's own Harvest Tool options: it stays hidden in creative mode unless that option is on, and blocks that drop without a tool only get it when Effective Tool is on. Jade is optional; this was tested with Jade 15.11.0.
+
 ## Building
 
-Run `./gradlew build` with JDK 21. The jar is `build/libs/ModernerFoundrier-1.21.1-4.1.8.3-NeoForge.jar`, and `./gradlew test` runs the unit tests.
+Run `./gradlew build` with JDK 21. The jar is `build/libs/ModernerFoundrier-1.21.1-4.1.8.4-NeoForge.jar`, and `./gradlew test` runs the unit tests.
 
 ## License
 

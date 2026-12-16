@@ -1,3 +1,9 @@
+# Moderner Foundrier 4.1.8.4
+Jade support.
+* With Jade installed, the harvest tool row for a block also shows the Moderner Foundrier tools that can mine it, built from wood, whatever tier the block needs. A new line says whether the held item is the right tool, the wrong kind of tool, too low a tier or broken, and names the lowest tier that works when the block needs more than wood. The line is red when the block would drop nothing and yellow when it would only mine slowly.
+* `IsEffectiveToolHook` has a new default method, `isToolTypeEffective`, which checks the tool's kind and ignores its tier. `IsEffectiveModule` and `MeltingFluidEffectiveModule` implement it, and `isToolEffective` gives the same results as before.
+* Jade is an optional client-side dependency (`jade_range` in `gradle.properties`, `[15.0.0,)`).
+
 # Moderner Foundrier 4.1.8.3
 Two casting table changes.
 * Right-clicking a casting table with a sand cast molds the cast around the item already on the table. The table tries the molding recipes with the held cast as the material and the table's item as the pattern. The result takes the bottom slot, the pattern moves to the top slot so an empty hand takes it first, and the hand loses one cast.

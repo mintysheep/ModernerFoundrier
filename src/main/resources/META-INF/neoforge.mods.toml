@@ -10,7 +10,7 @@ license="MIT"
     authors="Modern Mods; Moderner Foundrier fork by mintysheep"
     credits="Fork of Modern Foundry by Modern Mods, a port of Tinkers' Construct by SlimeKnights"
     description='''
-Modern Foundry 4.1.8 with bug fixes. Shields keep blocking, charged abilities and bows work, the Melting Pan fills its tank and keeps the drops it can't melt, tool inventories keep their items, and broken tables and smeltery blocks drop their contents. Sand casts can also be molded by putting them onto the piece, and gold casts keep pieces that don't burn. It uses the modernfoundry mod ID, so it replaces Modern Foundry in existing worlds.
+Modern Foundry 4.1.8 with bug fixes. Shields keep blocking, charged abilities and bows work, the Melting Pan fills its tank and keeps the drops it can't melt, tool inventories keep their items, and broken tables and smeltery blocks drop their contents. Sand casts can also be molded by putting them onto the piece, and gold casts keep pieces that don't burn. With Jade, the harvest tool icons include Moderner Foundrier tools, and a line says whether the held tool is the right one. It uses the modernfoundry mod ID, so it replaces Modern Foundry in existing worlds.
     '''
     displayURL="https://github.com/mintysheep/ModernerFoundrier"
 
