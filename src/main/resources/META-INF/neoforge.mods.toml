@@ -47,6 +47,13 @@ Modern Foundry 4.1.8 with bug fixes. Shields keep blocking, charged abilities an
     side="BOTH"
 
 [[dependencies.modernfoundry]]
+    modId="jade"
+    type="optional"
+    versionRange="${jade_range}"
+    ordering="NONE"
+    side="CLIENT"
+
+[[dependencies.modernfoundry]]
     modId="jsonthings"
     type="optional"
     versionRange="${json_things_range}"

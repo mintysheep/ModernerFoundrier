@@ -243,6 +243,10 @@ dependencies {
     // at runtime, use the full JEI jar
     runtimeOnly "mezz.jei:jei-${minecraft_version}-neoforge:${jei_version}"
 
+    // Jade publishes no separate API jar, so compile against the full jar and run it in dev
+    compileOnly "curse.maven:jade-324717:${jade_curse_file}"
+    runtimeOnly "curse.maven:jade-324717:${jade_curse_file}"
+
     // implementation fg.deobf("mcjty.theoneprobe:TheOneProbe-${minecraft_base_version}:${minecraft_base_version}-${probe_version}")
 
     // compileOnly "blusunrize.immersiveengineering:ImmersiveEngineering:${minecraft_version}-${ie_version}"
@@ -282,6 +286,7 @@ tasks.named('processResources', ProcessResources).configure {
         'hilt_range': hilt_range,
         'hilt_version': hilt_version,
         'jei_range': jei_range,
+        'jade_range': jade_range,
         'json_things_range': json_things_range
     ]
     inputs.properties replaceProperties

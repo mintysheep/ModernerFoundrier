@@ -6,11 +6,13 @@ import net.minecraft.network.chat.MutableComponent;
 import net.minecraft.network.chat.TextColor;
 import net.minecraft.world.item.Tier;
 import net.minecraft.world.item.Tiers;
+import net.minecraft.world.level.block.state.BlockState;
 import modernmods.modernfoundry.compat.neoforged.neoforge.common.TierSortingRegistry;
 import modernmods.hilt.client.ResourceColorManager;
 import modernmods.hilt.data.listener.ISafeManagerReloadListener;
 import modernmods.modernfoundry.TConstruct;
 
+import javax.annotation.Nullable;
 import java.util.List;
 import java.util.Map;
 
@@ -69,5 +71,16 @@ public class HarvestTiers {
       return Tiers.WOOD;
     }
     return sortedTiers.get(0);
+  }
+
+  /** Gets the lowest sorted tier that gets drops from the given block, or null if no sorted tier does */
+  @Nullable
+  public static Tier lowestCorrectTier(BlockState state) {
+    for (Tier tier : TierSortingRegistry.getSortedTiers()) {
+      if (TierSortingRegistry.isCorrectTierForDrops(tier, state)) {
+        return tier;
+      }
+    }
+    return null;
   }
 }

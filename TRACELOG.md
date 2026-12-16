@@ -1902,3 +1902,46 @@
 - Exact artifact verified: `build/libs/ModernFoundry-1.21.1-4.1.8-NeoForge.jar`; SHA-256 `dd521e890c39bc1a78b5a4c2fa2878fd6f2ec9f12de9ca63e76e29fdf7470ae9`.
 - Manual validation: none in-game for 4.1.8 itself.
 - Tests created or run: none (`testJunit` reported NO-SOURCE).
+
+## 2026-12-16 - Show Moderner Foundrier tools and a harvest verdict in Jade
+
+**Prompt / Task**
+- Jade's harvest tool icons only list vanilla tools, which don't match Moderner Foundrier's tool kinds. Also list the wooden Moderner Foundrier tools that can mine the block, and make it easy to tell whether the held tool is the right one.
+
+**What Changed**
+- `IsEffectiveToolHook`: new default method `isToolTypeEffective` (the tool's kind suits the block, tier ignored) and static helpers `isTypeEffective` and `isCorrectTier`. The `isToolEffective` docstring said it ignored tiers; it now says modules check the tier unless set to ignore it.
+- `IsEffectiveModule` and `MeltingFluidEffectiveModule` implement `isToolTypeEffective` and build `isToolEffective` from it plus the same tier check as before.
+- `HarvestTiers.lowestCorrectTier(BlockState)` returns the lowest sorted tier that gets drops from a block.
+- New `plugin/jade` package:
+    - `JadePlugin` registers the provider on the client and clears its cache on `RecipesUpdatedEvent`.
+    - `HarvestToolsProvider` (client only) runs at priority -7999, right after Jade's harvest tool provider at -8000. It builds one wooden tool per item in `modernfoundry:modifiable/harvest`, caches which of them suit each block state, appends their icons to Jade's harvest row (or starts a row in Jade's layout when Jade shows none), and adds the verdict line. It hides itself in the same cases as Jade's provider: creative and spectator mode, adventure restrictions, unbreakable blocks, and blocks that need no tool while Effective Tool is off.
+    - `HarvestVerdict` uses no client or Jade classes. `judge` picks broken tool, wrong tool, tier too low or right tool; `of` gathers its inputs from an item, a block state and the player's drop check.
+- Lang keys in `en_us` and `es_es`.
+- `build.gradle` and `gradle.properties`: Jade 15.11.0 from the CurseForge maven for compiling and the dev runtime, and `jade_range`. `neoforge.mods.toml`: optional `jade` dependency on the client side.
+- New unit test `HarvestVerdictTest`.
+
+**Steps Taken**
+- Read Jade 15.11.0's harvest tool provider and tooltip code to match its gating, its icon layout and the line its row sits on. The provider appends to that row through `ITooltip.replace` on Jade's `minecraft:harvest_tool` elements.
+- Checked that the Jade jar from the CurseForge maven is byte for byte the Jade 15.11.0 release jar.
+- Ran the unit tests, a GameTest and a scripted dev client (see Build / Validation).
+
+**Architecture / Module Ownership**
+- Relevant class/module change: mining effectiveness hook and its two modules, harvest tier helper, new Jade plugin package.
+- Owning module/system: tool definition modules (mining) and optional integrations (`plugin/`).
+- Existing logic reused or extracted: the tier check moved into `IsEffectiveToolHook.isCorrectTier`; wooden tools come from `ToolBuildHandler.createSingleMaterial`; tier names from `HarvestTiers.getName`.
+- Net line change: +77/-8 in existing source, build and lang files; 315 lines in new files; README, CHANGELOG and TRACELOG entries.
+- New files: `plugin/jade/JadePlugin.java`, `plugin/jade/HarvestToolsProvider.java`, `plugin/jade/HarvestVerdict.java`, `plugin/jade/package-info.java`, `src/test/java/modernmods/modernfoundry/plugin/jade/HarvestVerdictTest.java`.
+- Build files updated: `build.gradle`, `gradle.properties`, `neoforge.mods.toml`.
+
+**Rationale / Tradeoffs**
+- The icons ignore tier, so every kind of Moderner Foundrier tool that suits a block shows up, and the verdict line names the lowest tier that works. With the tier included, no wooden icon would ever appear for iron ore.
+- Moderner Foundrier tools are judged through the hook. Other items are judged by their speed rules and the player's drop check, which includes NeoForge's harvest check event, so vanilla tiered tools and shears get the right verdict too.
+- Blocks that no tool suits and that drop without one, like glass, get no verdict line.
+- `jade_range` is `[15.0.0,)`, declared the same way as JEI's range; only 15.11.0 was tested.
+- The wooden tools come from the item tag, so tools that data or addons add to it appear without code changes.
+
+**Build / Validation**
+- Production build: `gradlew build --no-daemon` with JDK 21 passed; 235 unit tests passed (231 before plus 4 in `HarvestVerdictTest`).
+- GameTest in a local harness outside this repository, on real tags and items: 23 of 23 checks passed. A wooden pickaxe fits stone and is effective on it, fits iron ore and obsidian by kind only, and does not fit dirt. The mattock, excavator and Melting Pan fit the blocks their tags and melting recipes say. The lowest working tier is wood for stone, stone for iron ore and diamond for obsidian. Verdicts were checked for Moderner Foundrier and vanilla tools, an empty hand, shears on wool and a sword on cobweb. The harness's other GameTests, including the Melting Pan ones that use the changed hook, still passed. That server had no Jade installed, so the mod also loads without it.
+- Manual validation: a scripted dev client with Jade 15.11.0 created a survival world and took Jade screenshots for eight block and item cases. Each showed the expected icons, verdict text and color, and glass showed no line. Not exercised: Jade's Start in New Line option, the path that starts its own row when Jade lists no tool, and a dedicated server with Jade installed.
+- Tests created or run: `HarvestVerdictTest` (new), the full unit suite, the GameTest above.

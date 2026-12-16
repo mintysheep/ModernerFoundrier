@@ -1,7 +1,6 @@
 package modernmods.modernfoundry.tools.modules;
 
 import net.minecraft.world.level.block.state.BlockState;
-import modernmods.modernfoundry.compat.neoforged.neoforge.common.TierSortingRegistry;
 import modernmods.hilt.data.loadable.primitive.BooleanLoadable;
 import modernmods.hilt.data.loadable.primitive.IntLoadable;
 import modernmods.hilt.data.loadable.record.RecordLoadable;
@@ -15,7 +14,6 @@ import modernmods.modernfoundry.library.tools.definition.module.ToolHooks;
 import modernmods.modernfoundry.library.tools.definition.module.ToolModule;
 import modernmods.modernfoundry.library.tools.definition.module.mining.IsEffectiveModule;
 import modernmods.modernfoundry.library.tools.definition.module.mining.IsEffectiveToolHook;
-import modernmods.modernfoundry.library.tools.definition.module.mining.MiningTierToolHook;
 import modernmods.modernfoundry.library.tools.nbt.IToolStackView;
 
 import java.util.List;
@@ -45,11 +43,15 @@ public record MeltingFluidEffectiveModule(IJsonPredicate<BlockState> predicate, 
 
   @Override
   public boolean isToolEffective(IToolStackView tool, BlockState state) {
+    // tier must also match
+    return isToolTypeEffective(tool, state) && (ignoreTier || IsEffectiveToolHook.isCorrectTier(tool, state));
+  }
+
+  @Override
+  public boolean isToolTypeEffective(IToolStackView tool, BlockState state) {
     // outer predicate and a tank are required; the tank's contents are not (see class doc)
     return predicate.matches(state)
            && ToolTankHelper.TANK_HELPER.getCapacity(tool) > 0
-           && !MeltingRecipeLookup.findResult(state.getBlock(), temperature).isEmpty()
-           // tier must also match
-           && (ignoreTier || TierSortingRegistry.isCorrectTierForDrops(MiningTierToolHook.getTier(tool), state));
+           && !MeltingRecipeLookup.findResult(state.getBlock(), temperature).isEmpty();
   }
 }

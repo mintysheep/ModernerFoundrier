@@ -4072,6 +4072,14 @@
   "command.modernfoundry.generate.melting_recipes": "Successfully generated %s melting recipes in %s seconds. Run /reload to activate pack at %s",
 
 
+  "_comment": "Jade Strings",
+  "config.jade.plugin_modernfoundry.harvest_tools": "Foundry Harvest Tools",
+  "jade.modernfoundry.harvest_tools.right_tool": "✔ Right tool",
+  "jade.modernfoundry.harvest_tools.broken_tool": "✕ Tool is broken",
+  "jade.modernfoundry.harvest_tools.wrong_tool": "✕ Wrong tool",
+  "jade.modernfoundry.harvest_tools.tier_too_low": "✕ Tier too low",
+  "jade.modernfoundry.harvest_tools.needs_tier": "%s, needs %s or better",
+
   "_comment": "JEI Strings",
   "jei.modernfoundry.time": "%s s",
   "jei.modernfoundry.temperature": "%s°C",

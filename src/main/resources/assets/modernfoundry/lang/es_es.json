@@ -2866,6 +2866,14 @@
 "command.modernfoundry.generate_part_textures.no_materials": "Ningún material tiene información de generación, nada que generar",
 "command.modernfoundry.generate_part_textures.no_parts": "No hay sprites de partes en los paquetes de recursos",
 
+"_comment": "Cadenas de Jade",
+"config.jade.plugin_modernfoundry.harvest_tools": "Herramientas de cosecha de Foundry",
+"jade.modernfoundry.harvest_tools.right_tool": "✔ Herramienta correcta",
+"jade.modernfoundry.harvest_tools.broken_tool": "✕ Herramienta rota",
+"jade.modernfoundry.harvest_tools.wrong_tool": "✕ Herramienta incorrecta",
+"jade.modernfoundry.harvest_tools.tier_too_low": "✕ Nivel de minería insuficiente",
+"jade.modernfoundry.harvest_tools.needs_tier": "%s, necesita %s o superior",
+
 "_comment": "Cadenas de JEI",
 "jei.modernfoundry.time": "%s s",
 "jei.modernfoundry.temperature": "%s°C",
