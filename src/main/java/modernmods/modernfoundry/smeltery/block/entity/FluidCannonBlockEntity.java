@@ -3,6 +3,7 @@ package modernmods.modernfoundry.smeltery.block.entity;
 import lombok.Getter;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
+import net.minecraft.core.HolderLookup;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.nbt.Tag;
 import net.minecraft.server.level.ServerLevel;
@@ -32,8 +33,6 @@ import modernmods.modernfoundry.common.network.TinkerNetwork;
 import modernmods.modernfoundry.library.modifiers.fluid.FluidEffectContext;
 import modernmods.modernfoundry.library.modifiers.fluid.FluidEffectManager;
 import modernmods.modernfoundry.library.modifiers.fluid.FluidEffects;
-import modernmods.modernfoundry.library.utils.NBTTags;
-import modernmods.modernfoundry.library.utils.TagUtil;
 import modernmods.modernfoundry.library.utils.Util;
 import modernmods.modernfoundry.shared.TinkerCommons;
 import modernmods.modernfoundry.shared.particle.FluidParticleData;
@@ -183,17 +182,16 @@ public class FluidCannonBlockEntity extends TankBlockEntity implements ITankInve
   }
 
   @Override
-  public void load(CompoundTag tag) {
-    super.load(tag);
-    tank.readFromNBT(TagUtil.BUILTIN_LOOKUP, tag.getCompound(NBTTags.TANK));
+  public void loadAdditional(CompoundTag tag, HolderLookup.Provider registries) {
+    super.loadAdditional(tag, registries);
     if (tag.contains(TAG_ITEM, Tag.TAG_COMPOUND)) {
       itemHandler.readFromNBT(tag.getCompound(TAG_ITEM));
     }
   }
 
   @Override
-  public void saveSynced(CompoundTag tag) {
-    super.saveSynced(tag);
+  public void saveSynced(CompoundTag tag, HolderLookup.Provider registries) {
+    super.saveSynced(tag, registries);
     tag.put(TAG_ITEM, itemHandler.writeToNBT());
   }
 

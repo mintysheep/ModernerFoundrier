@@ -678,22 +678,8 @@ public abstract class HeatingStructureBlockEntity extends NameableBlockEntity im
   }
 
   @Override
-  public void load(CompoundTag nbt) {
-    HolderLookup.Provider registries = getRegistryAccess();
-    super.loadAdditional(nbt, registries);
-    loadFromTag(nbt, registries);
-  }
-
-  @Override
   public void saveAdditional(CompoundTag compound, HolderLookup.Provider registries) {
     super.saveAdditional(compound, registries);
-    saveAdditionalData(compound);
-  }
-
-  @Override
-  public void saveAdditional(CompoundTag compound) {
-    // Tag that just writes to disk
-    super.saveAdditional(compound, getRegistryAccess());
     saveAdditionalData(compound);
   }
 
@@ -705,25 +691,9 @@ public abstract class HeatingStructureBlockEntity extends NameableBlockEntity im
   }
 
   @Override
-  public void saveSynced(CompoundTag compound) {
-    // Tag that writes to disk and syncs to client
-    HolderLookup.Provider registries = getRegistryAccess();
-    super.saveSynced(compound, registries);
-    saveSyncedData(compound, registries);
-  }
-
-  @Override
   public CompoundTag getUpdateTag(HolderLookup.Provider registries) {
     // Tag that just syncs to client
     CompoundTag nbt = super.getUpdateTag(registries);
-    saveUpdateData(nbt);
-    return nbt;
-  }
-
-  @Override
-  public CompoundTag getUpdateTag() {
-    // Tag that just syncs to client
-    CompoundTag nbt = super.getUpdateTag(getRegistryAccess());
     saveUpdateData(nbt);
     return nbt;
   }

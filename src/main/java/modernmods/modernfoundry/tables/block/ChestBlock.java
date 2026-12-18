@@ -66,7 +66,7 @@ public class ChestBlock extends TabbedTableBlock {
       CompoundTag tinkerData = tag.getCompound("TinkerData");
       BlockEntity te = worldIn.getBlockEntity(pos);
       if (te instanceof AbstractChestBlockEntity chest) {
-        chest.readInventory(tinkerData);
+        chest.readInventory(tinkerData, worldIn.registryAccess());
       }
     }
   }

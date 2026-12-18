@@ -3,6 +3,7 @@ package modernmods.modernfoundry.tables.block.entity.chest;
 import lombok.Getter;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
+import net.minecraft.core.HolderLookup;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.nbt.Tag;
 import net.minecraft.network.chat.Component;
@@ -17,7 +18,6 @@ import modernmods.modernfoundry.compat.neoforged.neoforge.capabilities.ForgeCapa
 import modernmods.modernfoundry.compat.neoforged.neoforge.common.util.LazyOptional;
 import net.neoforged.neoforge.items.IItemHandler;
 import modernmods.hilt.block.entity.NameableBlockEntity;
-import modernmods.modernfoundry.library.utils.TagUtil;
 import modernmods.modernfoundry.tables.block.entity.inventory.IChestItemHandler;
 import modernmods.modernfoundry.tables.menu.TinkerChestContainerMenu;
 
@@ -74,25 +74,25 @@ public abstract class AbstractChestBlockEntity extends NameableBlockEntity {
   }
 
   @Override
-  public void saveAdditional(CompoundTag tags) {
-    super.saveAdditional(tags);
+  public void saveAdditional(CompoundTag tags, HolderLookup.Provider registries) {
+    super.saveAdditional(tags, registries);
     // move the items from the serialized result
     // we don't care about the size and need it here for compat with old worlds
-    CompoundTag handlerNBT = itemHandler.serializeNBT(TagUtil.BUILTIN_LOOKUP);
+    CompoundTag handlerNBT = itemHandler.serializeNBT(registries);
     tags.put(KEY_ITEMS, handlerNBT.getList(KEY_ITEMS, Tag.TAG_COMPOUND));
   }
 
-  /** Reads the inventory from NBT */
-  public void readInventory(CompoundTag tags) {
+  /** Reads the inventory from NBT, decoding items with {@code registries} */
+  public void readInventory(CompoundTag tags, HolderLookup.Provider registries) {
     // copy in just the items key for deserializing, don't want to change the size
     CompoundTag handlerNBT = new CompoundTag();
     handlerNBT.put(KEY_ITEMS, tags.getList(KEY_ITEMS, Tag.TAG_COMPOUND));
-    itemHandler.deserializeNBT(TagUtil.BUILTIN_LOOKUP, handlerNBT);
+    itemHandler.deserializeNBT(registries, handlerNBT);
   }
 
   @Override
-  public void load(CompoundTag tags) {
-    super.load(tags);
-    readInventory(tags);
+  public void loadAdditional(CompoundTag tags, HolderLookup.Provider registries) {
+    super.loadAdditional(tags, registries);
+    readInventory(tags, registries);
   }
 }
