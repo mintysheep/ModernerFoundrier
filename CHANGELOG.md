@@ -1,3 +1,10 @@
+# Moderner Foundrier 4.1.8.5
+Block entities save their data again.
+* Fixed Tinkers' chests, melters, alloyers, heaters, faucets, channels, ducts, drains, chutes, fluid cannons and proxy tanks losing their contents, fluids and settings when reloaded, and casting tables and basins losing their fluid and casting progress. They overrode Hilt's one-argument `saveAdditional(CompoundTag)`, `saveSynced(CompoundTag)` and `load(CompoundTag)`. Hilt only forwards those to the two-argument methods, and Minecraft 1.21 calls only the two-argument ones, so the overrides never ran. They now override the two-argument methods and use the registries passed in, so enchanted items save too. Whatever older versions failed to save is gone; blocks keep their contents from the first save on this version.
+* Fixed drains not sending their smeltery position to clients and ducts not refreshing their fluid on the client when a chunk loads. Both overrode the one-argument `getUpdateTag()` or `handleUpdateTag(CompoundTag)`, which Minecraft doesn't call either.
+* Removed the heating structure's one-argument copies of its save, load and update tag methods, which repeated the two-argument ones, and the fluid cannon's second read of the tank its parent class had already read.
+* `AbstractChestBlockEntity.readInventory` takes the registries to decode items with.
+
 # Moderner Foundrier 4.1.8.4
 Jade support.
 * With Jade installed, the harvest tool row for a block also shows the Moderner Foundrier tools that can mine it, built from wood, whatever tier the block needs. A new line says whether the held item is the right tool, the wrong kind of tool, too low a tier or broken, and names the lowest tier that works when the block needs more than wood. The line is red when the block would drop nothing and yellow when it would only mine slowly.

@@ -13,6 +13,7 @@ Moderner Foundrier is a fork of [Modern Foundry](https://github.com/Modern-Mods/
 * Other mods can reach a tool's inventory, tank and energy. Modern Foundry 4.1.8 never registered those capabilities with NeoForge.
 * Creative slot items add and remove slots again. Using one, or a modifier crystal, in the creative inventory no longer throws an error.
 * Breaking a crafting station, part builder, tinker station, modifier worktable, anvil, casting table or basin, casting tank, melter, heater or duct drops what was inside it. Modern Foundry 4.1.8 deleted the contents.
+* Tinkers' chests, melters, alloyers, heaters, faucets, channels, ducts, drains, chutes, fluid cannons and proxy tanks keep their contents and settings when the world is saved and loaded again. Modern Foundry 4.1.8 saved none of it, so they came back empty. Casting tables and basins now keep their fluid and casting progress as well as their items.
 * Switching station tabs leaves the cursor where it was.
 * With an empty hand and a Modern Foundry chestplate on, right-clicking a block works the same as without the chestplate. A Create depot, for example, gives back its item.
 
@@ -36,7 +37,7 @@ If the block needs a tier above wood, the line adds the lowest tier that works, 
 
 ## Building
 
-Run `./gradlew build` with JDK 21. The jar is `build/libs/ModernerFoundrier-1.21.1-4.1.8.4-NeoForge.jar`, and `./gradlew test` runs the unit tests.
+Run `./gradlew build` with JDK 21. The jar is `build/libs/ModernerFoundrier-1.21.1-4.1.8.5-NeoForge.jar`, and `./gradlew test` runs the unit tests.
 
 ## License
 
